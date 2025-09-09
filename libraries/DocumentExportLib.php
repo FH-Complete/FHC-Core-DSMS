@@ -4,17 +4,22 @@ if (! defined('BASEPATH')) exit('No direct script access allowed');
 
 class DocumentExportLib
 {
+	private $_ci;
+
 	/**
 	 * Constructor
 	 */
 	public function __construct()
 	{
 		// Gets CI instance
-		$this->ci =& get_instance();
-		$this->ci->load->library('DocumentLib');
-		$this->ci->load->library('DmsLib');
-		$this->ci->load->model("crm/Akte_model", "AkteModel");
-		$this->ci->load->model("content/TempFS_model", "TempFSModel");
+		$this->_ci =& get_instance();
+
+		// Load liabraries
+		$this->_ci->load->library('DocumentLib');
+		$this->_ci->load->library('AkteLib');
+
+		// Load models
+		$this->_ci->load->model("content/TempFS_model", "TempFSModel");
 	}
 
 	/**
@@ -25,7 +30,7 @@ class DocumentExportLib
 	 */
 	public function exportDocument($person_id, $dryrun = false)
 	{
-		$akten = $this->ci->AkteModel->loadWhere('person_id='.$this->ci->db->escape($person_id));
+		$akten = $this->_ci->aktelib->getByPersonId($person_id);
 
 		// create Temporary Folder
 		$tempdir = sys_get_temp_dir();
@@ -43,11 +48,11 @@ class DocumentExportLib
 			foreach ($akten->retval as $akte)
 			{
 				$filename = 'FHC_'.uniqid();
-				$content = $this->ci->dmslib->getAkteContent($akte->akte_id);
+				$content = $this->_ci->aktelib->getByAkteId($akte->akte_id);
 
 				if (isSuccess($content))
 				{
-					$openWriteResult = $this->ci->TempFSModel->openReadWrite($directory.'/'.$filename);
+					$openWriteResult = $this->_ci->TempFSModel->openReadWrite($directory.'/'.$filename);
 					if (isError($openWriteResult))
 					{
 						show_error('Cannot open Temp File in Write Mode');
@@ -55,7 +60,7 @@ class DocumentExportLib
 
 					$fileHandle = getData($openWriteResult);
 
-					$writeResult = $this->ci->TempFSModel->write($fileHandle, $content->retval);
+					$writeResult = $this->_ci->TempFSModel->write($fileHandle, $content->retval);
 
 					if (!isError($writeResult))
 					{
@@ -71,7 +76,7 @@ class DocumentExportLib
 					continue;
 				}
 
-				$outFile = $this->ci->documentlib->convertToPDF($tempdir.'/'.$filename);
+				$outFile = $this->_ci->documentlib->convertToPDF($tempdir.'/'.$filename);
 				if (isSuccess($outFile))
 				{
 					$filestoclean[] = $filename;
@@ -93,7 +98,7 @@ class DocumentExportLib
 			{
 				$finaldocument = $tempdir.'/out.pdf';
 				// Merge all Documents
-				$ret = $this->ci->documentlib->mergePDF($file_arr, $finaldocument);
+				$ret = $this->_ci->documentlib->mergePDF($file_arr, $finaldocument);
 				if (isSuccess($ret))
 				{
 					$filestoclean[] = 'out.pdf';
