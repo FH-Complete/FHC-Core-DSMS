@@ -15,7 +15,8 @@ class Export extends Auth_Controller
 			'searchPerson'=>'dsms/export:r',
 			'Anonymisierung'=>'dsms/export:r',
 			'Details'=>'dsms/export:r',
-			'Anonymize'=>'dsms/export:rw'
+			'Anonymize'=>'dsms/export:rw',
+			'AnonymizeMultiple'=>'dsms/export:rw'
 			)
 		);
 	}
@@ -154,5 +155,21 @@ class Export extends Auth_Controller
 		$this->load->model("extensions/FHC-Core-DSMS/Anonymisierung_model", "AnonymisierungModel");
 		$this->AnonymisierungModel->runAnonymization($anonymisierung_kurzbz);
 		redirect("/extensions/FHC-Core-DSMS/Export/Details/".$anonymisierung_kurzbz);
+	}
+
+	public function AnonymizeMultiple()
+	{
+		$anonymisierung_kurzbz = $this->input->post('anonymisierung_kurzbz[]');
+		if($anonymisierung_kurzbz=='' || !is_array($anonymisierung_kurzbz))
+			show_error('Parameter Missing');
+
+		$this->load->model("extensions/FHC-Core-DSMS/Anonymisierung_model", "AnonymisierungModel");
+
+		foreach ($anonymisierung_kurzbz as $kurzbz)
+		{
+			$this->AnonymisierungModel->runAnonymization($kurzbz);
+		}
+
+		$this->Anonymisierung();
 	}
 }

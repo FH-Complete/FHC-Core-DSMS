@@ -7,7 +7,10 @@ $includesArray = array(
 	'fontawesome4' => true,
 	'ajaxlib' => true,
 	'navigationwidget' => true,
-	'sbadmintemplate3' => true
+	'sbadmintemplate3' => true,
+	'customCSSs' => array(
+		'public/extensions/FHC-Core-DSMS/css/Anonymisierung.css'
+	)
 );
 
 $this->load->view('templates/FHC-Header', $includesArray);
@@ -22,40 +25,25 @@ $this->load->view('templates/FHC-Header', $includesArray);
 					<h3 class="page-header">Übersicht - Anonymisierung</h3>
 				</div>
 			</div>
+			<form method="POST" action="<?php echo site_url('extensions/FHC-Core-DSMS/Export/AnonymizeMultiple');?>">
+			<input type="submit" value="Anonymisierung für Ausgewählte starten" class="btn btn-default">
+			<br><br>
+			<div class="list-group">
 			<?php
-			foreach($jobs as $job):
-				if($job->anzahl<=0)
-					$panelclass = 'panel-green';
-				elseif($job->anzahl<100)
-					$panelclass = 'panel-yellow';
-				else
-					$panelclass = 'panel-red';
+			for($i = 0; $i < count($jobs); $i ++):
 			?>
-				<div class="col-lg-3 col-md-6">
-					<div class="panel <?php echo $panelclass;?>">
-						<div class="panel-heading">
-							<div class="row">
-								<div class="col-xs-3">
-									<i class="fa fa-tasks fa-5x"></i>
-								</div>
-								<div class="col-xs-9 text-right">
-									<div class="huge"><?php echo $job->anzahl; ?></div>
-									<div><?php echo $job->anonymisierung_kurzbz; ?></div>
-								</div>
-							</div>
-						</div>
-						<a href="<?php echo site_url('extensions/FHC-Core-DSMS/Export/Details/').$job->anonymisierung_kurzbz;?>">
-							<div class="panel-footer">
-								<span class="pull-left">View Details</span>
-								<span class="pull-right"><i class="fa fa-arrow-circle-right"></i></span>
-								<div class="clearfix"></div>
-							</div>
-						</a>
-					</div>
+				<div class="list-group-item col-lg-5 <?php echo $i % 2 != 0 ? "col-lg-push-1" : "" ?>">
+					<input type="checkbox" name="anonymisierung_kurzbz[]" value="<?php echo $jobs[$i]->anonymisierung_kurzbz; ?>" />
+					<span><?php echo $jobs[$i]->anonymisierung_kurzbz; ?>&nbsp;-&nbsp;<?php echo $jobs[$i]->anzahl; ?></span>
+					<a href="<?php echo site_url('extensions/FHC-Core-DSMS/Export/Details/').$jobs[$i]->anonymisierung_kurzbz;?>">
+						<span class="pull-right">&nbsp;View Details&nbsp;<i class="fa fa-arrow-circle-right"></i></span>
+					</a>
 				</div>
 			<?php
-			endforeach;
+			endfor;
 			?>
+			</div>
+			</form>
 		</div>
 	</div>
 </div>

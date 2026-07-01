@@ -31,10 +31,17 @@ $this->load->helper('date');
 			<br>zu Anonymisierende Datensätze: <?php echo $anzahl;?>
 			<br>
 			<br>
-			<form method="POST" action="<?php echo site_url('extensions/FHC-Core-DSMS/Export/Anonymize');?>">
-				<input type="hidden" name="anonymisierung_kurzbz" value="<?php echo $anonymisierung_kurzbz; ?>" />
-				<input type="submit" value="Anonymisierung starten" class="btn btn-default">
-			</form>
+			<div class="row">
+				<div class="col-lg-6">
+					<form method="POST" action="<?php echo site_url('extensions/FHC-Core-DSMS/Export/Anonymize');?>">
+						<input type="hidden" name="anonymisierung_kurzbz" value="<?php echo $anonymisierung_kurzbz; ?>" />
+						<input type="submit" value="Anonymisierung starten" class="btn btn-default">
+					</form>
+				</div>
+				<div class="col-lg-6 text-right">
+					<a class="btn btn-default" href="<?php echo site_url('extensions/FHC-Core-DSMS/Export/Anonymisierung');?>">Zurück zur Übersicht</a>
+				</div>
+			</div>
 		</div>
 	</div>
 </div>

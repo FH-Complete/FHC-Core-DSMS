@@ -19,6 +19,7 @@ class Anonymisierung_model extends DB_Model
 	 */
 	public function getActiveRecords()
 	{
+		$this->addOrder('anonymisierung_kurzbz');
 		$result = $this->loadWhere(array('aktiv'=>'true'));
 
 		foreach($result->retval as $key=>$job)
